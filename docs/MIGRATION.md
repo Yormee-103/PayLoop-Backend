@@ -1,39 +1,64 @@
-# Migration checklist: backend
+# Migration record: backend
 
-This repository was created on 2026-12-05 as the future home of the PayLoop API.
-The code is still in `web/` of [Yormee-103/PayLoop](https://github.com/Yormee-103/PayLoop)
-and will be migrated after the current contributor cycle ends.
+## What happened
 
-## What moves here
+- Source: `web/` in [Yormee-103/PayLoop](https://github.com/Yormee-103/PayLoop) at
+  commit `612e671`.
+- History: imported with `git filter-repo` (only the paths below, with `web/` moved
+  to the repository root) from a fresh clone, then merged into this repository on
+  top of its initial commit. The original PayLoop repository was not modified.
+- No files from the original `docs/` folder were brought over.
 
-| From PayLoop | Notes |
-| --- | --- |
-| `web/app/api/faucet/route.ts`, `web/app/api/feedback/route.ts`, `web/app/api/health/route.ts` | Route handlers |
-| `web/lib/faucet.ts`, `web/lib/health.ts`, `web/lib/rate-limiter.ts` | Server-only modules |
-| `web/lib/config.ts`, `web/lib/sentry-scrubber.ts` | Copies; the frontend keeps its own copies |
-| Tests for faucet, health, rate limiter, config, read source and Sentry scrubbing | Vitest |
-| `web/sentry.server.config.ts`, `web/sentry.edge.config.ts`, `web/instrumentation.ts` | Monitoring |
+| From PayLoop                                                                         | Here                                           |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `web/app/api/{faucet,feedback,health}/route.ts`                                      | `app/api/...`                                  |
+| `web/lib/{faucet,health,rate-limiter}.ts`                                            | `lib/...`                                      |
+| `web/lib/{config,sentry-scrubber}.ts`                                                | `lib/...` (copies; the frontend keeps its own) |
+| Tests for faucet, health, rate limiter, config, read source, Sentry scrubbing        | `lib/__tests__/`                               |
+| `web/sentry.server.config.ts`, `web/sentry.edge.config.ts`, `web/instrumentation.ts` | root                                           |
+| `web/package.json`, `tsconfig.json`, ESLint and Prettier config, `vercel.json`       | root (package.json trimmed)                    |
 
-## Approach
+## Changes made for the standalone service
 
-- Import only the paths above with their Git history (for example `git filter-repo`
-  with `--path` filters and `--path-rename web/:` on a fresh clone of PayLoop).
-  The original PayLoop repository is never rewritten.
-- The placeholder commit in this repository is combined with the imported history
-  at migration time.
-- Keep a minimal Next.js setup: `package.json` with `next`, `@stellar/stellar-sdk`,
-  `@sentry/nextjs` and `vitest`; `tsconfig.json`; a minimal `next.config.mjs`.
+- `package.json`: renamed to `payloop-backend`; UI-only dependencies removed
+  (wallet kits, analytics, i18n, Tailwind, bundle analyzer, Vitest); `dev` and
+  `start` use port 3001.
+- `npm test` runs the Node test runner (`node --test`), which is how these tests are
+  written. The inherited Vitest configuration matched no backend tests and was removed.
+- `next.config.mjs`: page Content-Security-Policy and bundle analyzer removed; small
+  set of defensive headers for JSON responses; optional Sentry wrapper unchanged.
+- `.env.example` lists the backend's variables, including the faucet secret.
+- CI workflow, Dependabot and pre-commit hooks added.
 
-## Steps
+## Done
 
-- [ ] Import the files above with history.
-- [ ] Add a minimal Next.js and Vitest setup; confirm `npm test` and `npm run build` pass.
-- [ ] Add CI (lint, test, build) and Dependabot (npm).
-- [ ] Create a Vercel preview project; set the secrets and configuration listed in the README.
-- [ ] Verify through the frontend preview's rewrite: faucet, feedback, health, and per-IP rate limiting with the real client IP.
-- [ ] Production cut-over (separate, explicitly approved step): move `USDC_ISSUER_SECRET` and the backend-only variables here and remove them from the frontend project.
+- [x] Import the files with history.
+- [x] Minimal Next.js setup; `npm test` (36 of 36 pass) and `npm run build` verified
+      locally.
+- [x] CI, Dependabot, pre-commit hooks.
+- [x] Local end-to-end check through the frontend's `/api/*` rewrite: health (200),
+      feedback (200), faucet (503 "not configured" without the issuer secret),
+      security headers, unknown routes (404).
+- [x] Build-config fix: `withSentryConfig` is imported from `@sentry/nextjs/config`
+      (moved there in `@sentry/nextjs` v11; the old import broke `next build`).
+
+## Known issues inherited from PayLoop@612e671
+
+- `npm run lint` fails: `next lint` was removed in Next.js 16.
+- `npm run format:check` reports two inherited files that are not Prettier-formatted:
+  `app/api/feedback/route.ts` and `lib/rate-limiter.ts`.
+
+## Still to do (each needs an explicit decision)
+
+- [ ] Create a Vercel project for this repository and set the variables from the
+      README (`USDC_ISSUER_SECRET` only here).
+- [ ] Preview verification through the frontend preview: faucet, feedback, health,
+      and per-IP rate limiting with the real client IP.
+- [ ] Production cut-over: point the frontend's `BACKEND_URL` at the production
+      backend and remove backend-only variables from the old project.
 
 ## Not part of this repository
 
 - User interface: [Yormee-103/PayLoop-Frontend](https://github.com/Yormee-103/PayLoop-Frontend)
-- Smart contracts and the deployment manifest: [Yormee-103/PayLoop](https://github.com/Yormee-103/PayLoop)
+- Smart contracts and the deployment manifest:
+  [Yormee-103/PayLoop](https://github.com/Yormee-103/PayLoop)
