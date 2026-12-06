@@ -67,7 +67,10 @@ export class FeedbackIpRateLimiter {
       return null;
     }
     if (entry.count >= this.config.maxPerMinute) {
-      return Math.max(1, Math.ceil((this.windowMs - (now - entry.start)) / 1000));
+      return Math.max(
+        1,
+        Math.ceil((this.windowMs - (now - entry.start)) / 1000),
+      );
     }
     entry.count += 1;
     return null;

@@ -34,7 +34,10 @@ function checkRateLimit(ip: string): number | null {
     return null;
   }
   if (entry.count >= RATE_LIMIT_PER_MINUTE) {
-    return Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - entry.windowStart)) / 1000));
+    return Math.max(
+      1,
+      Math.ceil((RATE_WINDOW_MS - (now - entry.windowStart)) / 1000),
+    );
   }
   entry.count += 1;
   return null;
@@ -66,7 +69,10 @@ export async function POST(req: Request) {
 
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (declared > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "Request body too large." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Request body too large." },
+      { status: 400 },
+    );
   }
 
   let raw: string;
@@ -76,7 +82,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid body." }, { status: 400 });
   }
   if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "Request body too large." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Request body too large." },
+      { status: 400 },
+    );
   }
 
   let parsed: unknown;
@@ -99,19 +108,28 @@ export async function POST(req: Request) {
   if (body.rating !== undefined && body.rating !== null && body.rating !== "") {
     const r = Number(body.rating);
     if (!Number.isInteger(r) || r < 1 || r > 5) {
-      return NextResponse.json({ error: "Rating must be an integer from 1 to 5." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Rating must be an integer from 1 to 5." },
+        { status: 400 },
+      );
     }
     rating = r;
   }
 
   if (body.message !== undefined && typeof body.message !== "string") {
-    return NextResponse.json({ error: "Message must be text." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Message must be text." },
+      { status: 400 },
+    );
   }
   if (body.role !== undefined && typeof body.role !== "string") {
     return NextResponse.json({ error: "Role must be text." }, { status: 400 });
   }
   if (body.address !== undefined && typeof body.address !== "string") {
-    return NextResponse.json({ error: "Address must be text." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Address must be text." },
+      { status: 400 },
+    );
   }
 
   const message = str(body.message, 2000);
