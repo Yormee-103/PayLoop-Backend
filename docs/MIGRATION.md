@@ -42,11 +42,12 @@
 - [x] Build-config fix: `withSentryConfig` is imported from `@sentry/nextjs/config`
       (moved there in `@sentry/nextjs` v11; the old import broke `next build`).
 
-## Known issues inherited from PayLoop@612e671
+## Inherited issues fixed after the migration
 
-- `npm run lint` fails: `next lint` was removed in Next.js 16.
-- `npm run format:check` reports two inherited files that are not Prettier-formatted:
-  `app/api/feedback/route.ts` and `lib/rate-limiter.ts`.
+- Lint: `next lint` (removed in Next.js 16) replaced by the ESLint CLI with a flat
+  config; TypeScript pinned to 6.0.3 because typescript-eslint does not support 7.0.
+- Formatting: `app/api/feedback/route.ts` and `lib/rate-limiter.ts` are now
+  Prettier-formatted.
 
 ## Still to do (each needs an explicit decision)
 
