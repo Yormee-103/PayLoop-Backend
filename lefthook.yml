@@ -1,0 +1,12 @@
+# Pre-commit hooks (install with `npx lefthook install`).
+# Each command only runs when a staged file matches its glob. Opt out per commit
+# with `git commit --no-verify` or `LEFTHOOK=0 git commit ...`.
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: "*.{ts,mjs,json}"
+      run: npx --no-install prettier --check {staged_files}
+    eslint:
+      glob: "*.ts"
+      run: npx --no-install eslint {staged_files}
